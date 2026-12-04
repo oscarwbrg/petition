@@ -333,15 +333,27 @@ window.PETITION = {
 
   // La lettre : un paragraphe par ligne, entre guillemets, séparés par des virgules
   lettre: [
-    "Le texte de la lettre sera joint ici."
+    "Angers, le 4 décembre 2026",
+    "Objet : Position de l'Association des Élèves d'Angers sur la hausse envisagée des droits de scolarité et demande de moratoire pour le Conseil d'Administration du 17 décembre 2026",
+    "Monsieur le Président du Conseil d'Administration d'Arts et Métiers,",
+    "En tant que représentants des élèves du campus Arts et Métiers d'Angers, nous souhaitons vous faire part de notre vive inquiétude face aux projets de délibération concernant les droits de scolarité inscrits au Conseil d'Administration du 17 décembre 2026. Alors que la quasi totalité des scénarios envisagés prévoit une hausse pouvant atteindre 4 000 € par an dès la rentrée 2027, l'ensemble de nos promotions à Angers s'associe pleinement à la position portée par l'Union des Élèves Arts et Métiers (UEAM) pour demander un moratoire.",
+    "Une telle augmentation aurait des conséquences directes et profondes sur la précarité étudiante ainsi que sur l'identité même de notre école. Arts et Métiers s'est construite comme un véritable ascenseur social, où plus de quatre étudiants sur cinq connaissent une progression sociale sur une ou deux générations, et où le caractère abordable des frais de scolarité demeure le premier critère d'attractivité associé à l'établissement. Imposer une barrière financière brutale pénaliserait directement les élèves issus des classes moyennes et populaires, accentuerait les difficultés matérielles déjà bien réelles sur nos campus et dégraderait durablement l'image et l'esprit d'ouverture de notre communauté.",
+    "Sur le plan budgétaire, cette décision apparaît tout aussi préoccupante tant la gestion et l'affectation de ces nouvelles recettes restent floues. Après près d'un an de travaux, aucun projet pédagogique précis ni aucune garantie d'utilisation des fonds n'ont été présentés, alors même que l'établissement n'a pas exploré en priorité ses marges d'économie interne ni la maîtrise de ses dépenses de fonctionnement. Décider d'une hausse tarifaire dans ces conditions reviendrait à faire porter aux étudiants le poids d'un déficit structurel sans aucune lisibilité sur le retour pour leur formation.",
+    "À l'échelle du campus d'Angers, nous sommes d'autant plus préoccupés que nos spécificités locales sont totalement ignorées dans les réflexions actuelles. Notre centre accueille une part importante d'élèves en alternance ainsi que des élèves sous statut militaire, dont les formations reposent sur des équilibres financiers et des conventions avec des partenaires extérieurs (entreprises d'accueil, opérateurs de compétences, ministère des Armées). À ce jour, aucun élément concret ne nous a été transmis pour mesurer les répercussions de ces scénarios sur ces dispositifs et sur nos partenaires, nous laissant dans l'incapacité totale de nous projeter.",
+    "La réunion d'information organisée en visioconférence par la direction générale n'a malheureusement pas permis d'apporter la transparence attendue ni de répondre de manière satisfaisante aux interrogations légitimes des élèves, particulièrement sur la réalité de notre campus angevin. En outre, engager une réforme aussi structurante dès décembre 2026, alors même que la désignation de la prochaine Direction générale est en cours, ne permet pas d'établir un cadre serein et lisible. Face à ce manque d'éclaircissements, nous réitérons fermement nos demandes et sollicitons :",
+    "• La réouverture réelle des discussions avec les élèves et leurs représentants avant toute prise de décision au Conseil d'Administration ;",
+    "• Une double transparence, portant à la fois sur le budget et les comptes actuels de l'ENSAM et sur l'usage précis qui serait fait des recettes issues d'une éventuelle hausse des frais de scolarité ;",
+    "• Des réponses claires et chiffrées à l'ensemble des questions soulevées par les étudiants, notamment sur l'impact social de la réforme et sur les conséquences concrètes pour les élèves alternants, les élèves militaires et les partenaires extérieurs du campus d'Angers.",
+    "Dans l'attente d'un dialogue ouvert et constructif à la hauteur des enjeux pour notre école et notre campus, nous vous prions de croire, Monsieur le Président du Conseil d'Administration d'Arts et Métiers, à l'assurance de notre haute considération.",
+    "Par l'Association des Étudiants des Arts et Métiers d'Angers,"
   ],
-  lettreProvisoire: true,          // passez à false quand la lettre est en place
+  lettreProvisoire: false,          // passez à false quand la lettre est en place
 
   // Phrase placée dans le PDF entre la lettre et la liste des signatures
   attestation: "Les personnes dont la signature figure ci-dessous apportent leur soutien à la lettre ci-dessus, rédigée par les représentants des élèves en collaboration avec les trois promotions du campus d’Angers.",
 
-  destinataire: "",                // ex. "la Direction générale d’Arts et Métiers" (facultatif)
-  contact: "",                     // adresse pour retirer une signature et pour les droits RGPD (facultatif)
+  destinataire: "Monsieur Laurent Champaney, Directeur général de l’ENSAM, et Monsieur Thierry Métais, Président du Conseil d’Administration de l’ENSAM",                // ex. "la Direction générale d’Arts et Métiers" (facultatif)
+  contact: "zi.an@gadz.org",                     // adresse pour retirer une signature et pour les droits RGPD (facultatif)
   conservation: "jusqu’à la remise de la lettre, puis suppression dans les 3 mois",
   cloture: "",                     // ex. "2026-12-20" : plus de signature après ce jour (facultatif)
   emailsDansPdf: true,             // adresse e-mail sous chaque nom dans le PDF
@@ -978,12 +990,12 @@ async function petitionPdf(list) {
   }
   doc.text(pdfSafe('Document généré le ' + fDate.format(now) + ' à ' + fTime.format(now)), PW - M, y + 5.5, { align: 'right' });
   y += 16;
-  if (C.destinataire) { doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...INK); doc.text(pdfSafe('À l’attention de ' + C.destinataire), M, y); y += 8; }
+  if (C.destinataire) { doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...INK); const dl = doc.splitTextToSize(pdfSafe('À l’attention de ' + C.destinataire), CW); doc.text(dl, M, y); y += dl.length * 5.2 + 4; }
   y = heading(doc, y, 'La lettre');
   y = paragraphs(doc, y, lettre, 10.5, 5.2) + 3;
   if (C.attestation) y = paragraphs(doc, y, [C.attestation], 10.5, 5.2, 'bold') + 1;
   doc.setFontSize(8.5);
-  const ctrl = doc.splitTextToSize(pdfSafe('Contrôles : chaque adresse @' + dom + ' a été confirmée par un code à usage unique envoyé par e-mail ; une seule signature par adresse ; la date et l’heure d’enregistrement sont fixées par le serveur.'), CW - 10);
+  const ctrl = doc.splitTextToSize(pdfSafe('Chaque adresse @' + dom + ' a été confirmée par un code à usage unique envoyé par e-mail.'), CW - 10);
   const bh = ctrl.length * 3.9 + 7;
   if (y + bh > BOTTOM) { doc.addPage(); y = headNext(doc); }
   doc.setFillColor(245, 245, 247); doc.roundedRect(M, y, CW, bh, 2, 2, 'F');
@@ -998,7 +1010,7 @@ async function petitionPdf(list) {
   };
   if (y + 14 + RH > BOTTOM) { doc.addPage(); y = headNext(doc); }
   doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...INK);
-  doc.text(pdfSafe('Liste des signataires' + (C.ordrePdf === 'chrono' ? ' (ordre de signature)' : ' (ordre alphabétique)')), M, y); y += 5;
+  doc.text(pdfSafe('Liste des signataires'), M, y); y += 5;
   header();
   sorted.forEach((r, i) => {
     if (y + RH > BOTTOM) { doc.addPage(); y = headNext(doc); header(); }
