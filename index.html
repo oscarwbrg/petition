@@ -445,7 +445,7 @@ function loadScript(lib) {
   });
 }
 const ready = DEMO ? Promise.resolve() : loadScript(LIB.supabase).then(() => {
-  sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
 });
 ready.catch(() => {});
 
@@ -1142,8 +1142,12 @@ else {
   show('load');
   ready.then(async () => {
     refreshCount();
+    const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+    const linkErr = h.get('error_code') || q.get('error_code') || h.get('error') || q.get('error');
     const { data } = await sb.auth.getSession();
+    if (location.hash || q.has('code') || q.has('error')) history.replaceState(null, '', location.pathname);
     const s = data && data.session;
+    if (!s && linkErr) { route(); $('mailErr').textContent = 'Ce lien de connexion a expiré ou a déjà servi. Saisissez votre adresse pour recevoir un nouveau code.'; $('mailErr').hidden = false; return; }
     if (!s) return route();
     const { data: ok } = await sb.rpc('est_organisateur');
     if (ok === true) becomeAdmin(s.user.email);
