@@ -643,7 +643,16 @@ $('p-mail').addEventListener('submit', async e => {
   let err;
   try { err = await sendCode(email); } catch (_) { err = { message: 'network' }; }
   done();
-  if (err) return fail(otpError(err));
+  if (err) {
+    const wait = Number((String(err.message || '').match(/after (\d+) seconds/) || [])[1] || 0);
+    if (wait) {
+      let left = wait; const btn = $('sendCode'); btn.disabled = true;
+      const t = setInterval(() => { left--; btn.textContent = left > 0 ? 'Recevoir le code (' + left + ' s)' : 'Recevoir le code'; if (left <= 0) { clearInterval(t); checkEmail(false); } }, 1000);
+      btn.textContent = 'Recevoir le code (' + left + ' s)';
+      return fail('Un code vient déjà d’être envoyé à cette adresse. Regardez vos e-mails (et les indésirables) avant d’en redemander un : chaque nouvelle demande annule le code précédent.');
+    }
+    return fail(otpError(err));
+  }
   $('codeMail').textContent = email; $('codeTime').textContent = fTime.format(new Date()); $('code').value = ''; $('codeErr').hidden = true; $('verify').disabled = true;
   show('code'); startCooldown(); $('code').focus();
 });
